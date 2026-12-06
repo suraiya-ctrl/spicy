@@ -322,7 +322,7 @@ double Bytes::toReal() const {
 #else
     auto d = strtod_l(cstr, &endp, *detail::globalState()->c_locale);
 #endif
-    if ( endp == cstr || *endp != '\0' || (d == HUGE_VAL && errno == ERANGE) ) {
+    if ( endp == cstr || *endp != '\0' || (errno == ERANGE && (d == HUGE_VAL || d == -HUGE_VAL)) ) {
         errno = 0;
         throw InvalidValue(fmt("cannot parse real value: '%s'", cstr));
     }

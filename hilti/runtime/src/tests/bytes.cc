@@ -533,6 +533,9 @@ TEST_CASE("toReal") {
     CHECK_THROWS_WITH_AS("a.2"_b.toReal(), "cannot parse real value: 'a.2'", const InvalidValue&);
     CHECK_THROWS_WITH_AS("2.a"_b.toReal(), "cannot parse real value: '2.a'", const InvalidValue&);
 
+    CHECK_THROWS_WITH_AS("1e400"_b.toReal(), "cannot parse real value: '1e400'", const InvalidValue&);
+    CHECK_THROWS_WITH_AS("-1e400"_b.toReal(), "cannot parse real value: '-1e400'", const InvalidValue&);
+
     // RAII helper to enable per-thread locale so we don't affect other threads on Windows.
     struct PerThreadLocale {
         int old_mode;
