@@ -193,8 +193,6 @@ private:
 struct ConnectionState {
     hilti::rt::String orig_id;
     hilti::rt::String resp_id;
-    ParsingStateForDriver* orig_state = nullptr;
-    ParsingStateForDriver* resp_state = nullptr;
 };
 
 } // namespace driver

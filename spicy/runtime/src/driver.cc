@@ -494,31 +494,28 @@ Result<hilti::rt::Nothing> Driver::processPreBatchedInput(std::istream& in) {
                 continue;
             }
 
-            driver::ParsingStateForDriver* orig_state = nullptr;
-            driver::ParsingStateForDriver* resp_state = nullptr;
+            bool have_orig = false;
+            bool have_resp = false;
 
             hilti::rt::Optional<UnitContext> context;
 
             if ( auto [x, ctx] = create_state(type, orig_parser_name, orig_id, cid, context); x != flows.end() ) {
-                orig_state = &x->second;
+                have_orig = true;
                 context = std::move(ctx);
             }
 
             if ( auto [x, ctx] = create_state(type, resp_parser_name, resp_id, cid, std::move(context));
                  x != flows.end() )
-                resp_state = &x->second;
+                have_resp = true;
 
-            if ( ! (orig_state || resp_state) ) {
+            if ( ! (have_orig || have_resp) ) {
                 // cannot get parsers, ignore
                 flows.erase(orig_id);
                 flows.erase(resp_id);
                 continue;
             }
 
-            connections[cid] = driver::ConnectionState{.orig_id = orig_id,
-                                                       .resp_id = resp_id,
-                                                       .orig_state = orig_state,
-                                                       .resp_state = resp_state};
+            connections[cid] = driver::ConnectionState{.orig_id = orig_id, .resp_id = resp_id};
             _total_connections++;
         }
         else if ( m[0] == "@data" ) {
@@ -591,15 +588,15 @@ Result<hilti::rt::Nothing> Driver::processPreBatchedInput(std::istream& in) {
 
             if ( auto s = connections.find(cid); s != connections.end() ) {
                 try {
-                    if ( s->second.orig_state )
-                        s->second.orig_state->finish();
+                    if ( auto f = flows.find(s->second.orig_id); f != flows.end() )
+                        f->second.finish();
                 } catch ( const hilti::rt::Exception& e ) {
                     std::cout << hilti::rt::fmt("error for ID %s: %s\n", s->second.orig_id, e.what());
                 }
 
                 try {
-                    if ( s->second.resp_state )
-                        s->second.resp_state->finish();
+                    if ( auto f = flows.find(s->second.resp_id); f != flows.end() )
+                        f->second.finish();
                 } catch ( const hilti::rt::Exception& e ) {
                     std::cout << hilti::rt::fmt("error for ID %s: %s\n", s->second.resp_id, e.what());
                 }

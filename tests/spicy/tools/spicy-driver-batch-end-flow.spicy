@@ -1,0 +1,24 @@
+# @TEST-EXEC: spicyc -d -j -o test.hlto %INPUT
+# @TEST-EXEC: spicy-driver -F test.dat test.hlto >output
+# @TEST-EXEC: btest-diff output
+#
+# @TEST-DOC: Ending one of a connection's flows before the connection itself
+
+module Test;
+
+public type X = unit {
+    data: bytes &eod;
+
+    on %done { print self; }
+};
+
+@TEST-START-FILE test.dat
+!spicy-batch v2
+@begin-conn c1 stream c1-orig Test::X c1-resp Test::X
+@data c1-orig 4
+orig
+@data c1-resp 4
+resp
+@end-flow c1-orig
+@end-conn c1
+@TEST-END-FILE
