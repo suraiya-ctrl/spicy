@@ -385,7 +385,7 @@ TEST_CASE("sub") {
         CHECK_EQ(b.sub(b.size(), b.size()), ""_b);
         CHECK_EQ(b.sub(0, b.size()), b);
         CHECK_EQ(b.sub(0, 3), "123"_b);
-        CHECK_EQ(b.sub(3, 0), "456"_b);
+        CHECK_EQ(b.sub(3, 0), ""_b);
 
         CHECK_THROWS_WITH_AS(b.sub(b.size() + 1024, b.size() + 2048),
                              "start index 1030 out of range for bytes with length 6",
@@ -407,6 +407,7 @@ TEST_CASE("sub") {
         CHECK_EQ(b.sub(b.begin(), b.end()), b);
         CHECK_EQ(b.sub(b.begin(), b.begin()), ""_b);
         CHECK_EQ(b.sub(b.end(), b.begin()), ""_b);
+        CHECK_EQ(b.sub(b.begin() + 3, b.begin()), ""_b);
         CHECK_THROWS_WITH_AS(b.sub(++b.end(), ++b.begin()),
                              "start index 7 out of range for bytes with length 6",
                              const OutOfRange&);

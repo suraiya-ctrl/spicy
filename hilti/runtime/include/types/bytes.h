@@ -390,8 +390,13 @@ public:
      * @return a `Bytes` instance for the subrange
      */
     Bytes sub(Offset from, Offset to) const {
+        // For a reversed range return an empty value, like `Vector::sub()`
+        // does; computing `to - from` would wrap around and yield all of the
+        // remaining data instead.
+        const auto len = to > from ? to - from : Offset{0};
+
         try {
-            return {substr(from, to - from)};
+            return {substr(from, len)};
         } catch ( const std::out_of_range& ) {
             throw OutOfRange(fmt("start index %s out of range for bytes with length %d", from, size()));
         }
