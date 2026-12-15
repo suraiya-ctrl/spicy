@@ -130,8 +130,9 @@ public:
     using size_type = integer::safe<uint64_t>;
 
     Set() = default;
-    Set(const Set& other) = default;
-    Set(Set&& other) noexcept = default;
+    // Only copy/move the underlying container; the control block stays bound to this instance.
+    Set(const Set& other) : S(other) {}
+    Set(Set&& other) noexcept : S(std::move(other)) {}
     Set(const Vector<T>& l) : std::set<T>(l.begin(), l.end()) {}
     Set(std::initializer_list<T> l) : std::set<T>(std::move(l)) {}
     ~Set() = default;

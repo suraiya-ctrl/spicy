@@ -2,6 +2,9 @@
 
 #include <doctest/doctest.h>
 
+#include <memory>
+#include <utility>
+
 #include <hilti/rt/exception.h>
 #include <hilti/rt/types/integer.h>
 #include <hilti/rt/types/set.h>
@@ -143,6 +146,28 @@ TEST_CASE("iterator") {
     REQUIRE_EQ(*it, 1);
     s1 = s2;
     CHECK_THROWS_WITH_AS(*it, "underlying object has expired", const InvalidIterator&);
+}
+
+TEST_CASE("copy") {
+    SUBCASE("deref end") {
+        Set<int> s({1});
+
+        Set<int> copy(s);
+        CHECK_THROWS_WITH_AS(*copy.end(), "iterator is invalid", const IndexError&);
+
+        Set<int> moved(std::move(s));
+        CHECK_THROWS_WITH_AS(*moved.end(), "iterator is invalid", const IndexError&);
+    }
+
+    SUBCASE("outliving its source") {
+        auto s = std::make_unique<Set<int>>();
+        s->insert(1);
+
+        Set<int> copy(*s);
+        s.reset();
+
+        CHECK_EQ(*copy.begin(), 1);
+    }
 }
 
 TEST_SUITE_END();

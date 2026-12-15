@@ -2,7 +2,9 @@
 
 #include <doctest/doctest.h>
 
+#include <memory>
 #include <string>
+#include <utility>
 
 #include <hilti/rt/exception.h>
 #include <hilti/rt/fmt.h>
@@ -156,6 +158,30 @@ TEST_CASE("Iterator") {
 
         REQUIRE_NOTHROW(*begin);
         CHECK_THROWS_WITH_AS(*end, "iterator is invalid", const IndexError&);
+    }
+
+    SUBCASE("deref end of copy") {
+        Map<int, std::string> m({{1, "1"}});
+
+        Map<int, std::string> copy(m);
+        auto copy_end = copy.end();
+        CHECK_THROWS_WITH_AS(*copy_end, "iterator is invalid", const IndexError&);
+
+        Map<int, std::string> moved(std::move(m));
+        auto moved_end = moved.end();
+        CHECK_THROWS_WITH_AS(*moved_end, "iterator is invalid", const IndexError&);
+    }
+
+    SUBCASE("copy outliving its source") {
+        auto m = std::make_unique<Map<int, std::string>>();
+        m->index_assign(1, "1");
+
+        Map<int, std::string> copy(*m);
+        m.reset();
+
+        auto begin = copy.begin();
+        CHECK_EQ(begin->first, 1);
+        CHECK_EQ(begin->second, "1");
     }
 
     SUBCASE("stringification") {

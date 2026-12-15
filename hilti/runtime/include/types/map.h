@@ -183,8 +183,9 @@ public:
     Map() = default;
     Map(std::initializer_list<value_type> init) : M(std::move(init)) {}
 
-    Map(const Map& other) = default;
-    Map(Map&& other) noexcept = default;
+    // Only copy/move the underlying container; the control block stays bound to this instance.
+    Map(const Map& other) : M(other) {}
+    Map(Map&& other) noexcept : M(std::move(other)) {}
 
     Map& operator=(const Map& other) {
         if ( this != &other ) {
