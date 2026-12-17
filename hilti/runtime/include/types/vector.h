@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -468,10 +469,15 @@ public:
      *
      * @param i position of the element to assign
      * @param x value to assign
+     * @throw `IndexError` if the position is too large to size the vector for
      */
     void assign(uint64_t i, T x) {
-        if ( i >= V::size() )
+        if ( i >= V::size() ) {
+            if ( i == std::numeric_limits<uint64_t>::max() )
+                throw IndexError(fmt("vector index %" PRIu64 " out of range", i));
+
             V::resize(i + 1);
+        }
 
         V::data()[i] = std::move(x);
     }

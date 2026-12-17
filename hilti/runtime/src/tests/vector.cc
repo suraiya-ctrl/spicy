@@ -2,6 +2,7 @@
 
 #include <doctest/doctest.h>
 
+#include <limits>
 #include <memory>
 
 #include <hilti/rt/types/bool.h>
@@ -84,6 +85,13 @@ TEST_CASE("assign") {
         xs.assign(3, 42);
         CHECK_EQ(xs.size(), 4);
         CHECK_EQ(xs, Vector({1, 0, 0, 42}));
+    }
+
+    SUBCASE("max index") {
+        CHECK_THROWS_WITH_AS(xs.assign(std::numeric_limits<uint64_t>::max(), 42),
+                             "vector index 18446744073709551615 out of range",
+                             const IndexError&);
+        CHECK_EQ(xs, Vector({1}));
     }
 }
 
