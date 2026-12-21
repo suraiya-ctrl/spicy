@@ -148,6 +148,16 @@ TEST_CASE("Iterator") {
         CHECK_EQ(it1, it2);
     }
 
+    SUBCASE("increment end") {
+        Map<int, std::string> m({{1, "1"}});
+
+        auto end = m.end();
+        CHECK_THROWS_WITH_AS(++end, "iterator is invalid", const IndexError&);
+
+        auto cend = m.cend();
+        CHECK_THROWS_WITH_AS(++cend, "iterator is invalid", const IndexError&);
+    }
+
     SUBCASE("deref end") {
         Map<int, std::string> m({{1, "1"}});
 

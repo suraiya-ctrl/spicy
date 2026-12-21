@@ -113,6 +113,9 @@ public:
         if ( ! _control.isValid() )
             throw IndexError("iterator is invalid");
 
+        if ( _iterator == static_cast<const M::M&>(_control.get()).end() )
+            throw IndexError("iterator is invalid");
+
         ++_iterator;
         return *this;
     }
