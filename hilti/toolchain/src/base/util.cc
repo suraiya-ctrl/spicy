@@ -117,7 +117,7 @@ Result<std::vector<std::string>> util::splitShellUnsafe(std::string_view s) {
         if ( c == '$' && ! in_single_quote ) {
             size_t start = i + 1;
             size_t end = start;
-            while ( end < s.size() && (std::isalnum(s[end]) || s[end] == '_') )
+            while ( end < s.size() && (std::isalnum(static_cast<unsigned char>(s[end])) || s[end] == '_') )
                 ++end;
 
             auto varname = s.substr(start, end - start);
@@ -177,13 +177,13 @@ std::string util::replace(const std::string& s, const std::string& o, const std:
 
 std::string util::tolower(const std::string& s) {
     std::string t = s;
-    std::ranges::transform(t, t.begin(), ::tolower);
+    std::ranges::transform(t, t.begin(), [](unsigned char c) { return static_cast<char>(::tolower(c)); });
     return t;
 }
 
 std::string util::toupper(const std::string& s) {
     std::string t = s;
-    std::ranges::transform(t, t.begin(), ::toupper);
+    std::ranges::transform(t, t.begin(), [](unsigned char c) { return static_cast<char>(::toupper(c)); });
     return t;
 }
 
@@ -195,7 +195,7 @@ std::string util::rtrim(const std::string& s) {
     // (`borrowed_iterator_t` over a `reverse_view`). Stick to the non-ranges
     // version for now.
     // NOLINTNEXTLINE(modernize-use-ranges)
-    auto it = std::find_if(t.rbegin(), t.rend(), [](char c) { return ! std::isspace(c); });
+    auto it = std::find_if(t.rbegin(), t.rend(), [](unsigned char c) { return ! std::isspace(c); });
     t.erase(it.base(), t.end());
 
     return t;
@@ -203,7 +203,7 @@ std::string util::rtrim(const std::string& s) {
 
 std::string util::ltrim(const std::string& s) {
     auto t = s;
-    t.erase(t.begin(), std::ranges::find_if(t, [](char c) { return ! std::isspace(c); }));
+    t.erase(t.begin(), std::ranges::find_if(t, [](unsigned char c) { return ! std::isspace(c); }));
     return t;
 }
 
@@ -332,7 +332,8 @@ std::string util::toIdentifier(std::string s) {
     if ( s.empty() )
         return s;
 
-    if ( ! isdigit(s[0]) && std::ranges::all_of(s, [](auto c) { return std::isalnum(c) || c == '_'; }) )
+    if ( ! isdigit(static_cast<unsigned char>(s[0])) &&
+         std::ranges::all_of(s, [](auto c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }) )
         // Fast-path: no special-characters, no leading digits.
         return s;
 
@@ -340,7 +341,7 @@ std::string util::toIdentifier(std::string s) {
     char* buffer = reinterpret_cast<char*>(alloca(buffer_size)); // max possible size of modified string
     char* p = buffer;
 
-    if ( isdigit(s[0]) )
+    if ( isdigit(static_cast<unsigned char>(s[0])) )
         // do not start with a digit
         *p++ = '_';
 
@@ -358,13 +359,14 @@ std::string util::toIdentifier(std::string s) {
             case '%': *p++ = '_'; break;
 
             default: {
-                if ( std::isalnum(c) || c == '_' )
+                if ( std::isalnum(static_cast<unsigned char>(c)) || c == '_' )
                     *p++ = c;
                 else {
                     static const char* const hex = "0123456789abcdef";
+                    const auto b = static_cast<unsigned char>(c);
                     *p++ = 'x';
-                    *p++ = hex[c >> 4U];
-                    *p++ = hex[c % 0x0f];
+                    *p++ = hex[b >> 4U];
+                    *p++ = hex[b & 0x0fU];
                 }
 
                 break;

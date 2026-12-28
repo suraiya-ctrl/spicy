@@ -12,7 +12,7 @@ void Port::_parse(const std::string& port) {
     const char* s = port.c_str();
     const char* t = s;
 
-    while ( *t && isdigit(*t) )
+    while ( *t && isdigit(static_cast<unsigned char>(*t)) )
         ++t;
 
     if ( s == t || ! *t || ! *(t + 1) || *t != '/' )

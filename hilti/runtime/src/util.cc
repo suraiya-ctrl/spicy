@@ -369,7 +369,7 @@ std::string hilti::rt::escapeBytes(std::string_view s, bitmask<render_style::Byt
         else if ( *p == '"' && (style & render_style::Bytes::EscapeQuotes) )
             esc += "\\\"";
 
-        else if ( isprint(*p) )
+        else if ( isprint(static_cast<unsigned char>(*p)) )
             esc += *p;
 
         else if ( (style & render_style::Bytes::UseOctal) )

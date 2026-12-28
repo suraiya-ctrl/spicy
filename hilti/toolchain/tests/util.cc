@@ -48,6 +48,19 @@ TEST_CASE("escapeBytesForCxx") {
                                          "\x0A") == "\\002\\0202A\\025\\001\\012");
 }
 
+TEST_CASE("toIdentifier") {
+    CHECK_EQ(hilti::util::toIdentifier("aaa"), "aaa");
+    CHECK_EQ(hilti::util::toIdentifier("1aa"), "_1aa");
+    CHECK_EQ(hilti::util::toIdentifier("a::b"), "a__b");
+
+    // Characters not mapped to '_' are rendered as their hex value.
+    CHECK_EQ(hilti::util::toIdentifier("a(b)"), "ax28bx29");
+    CHECK_EQ(hilti::util::toIdentifier("\x10\x1f"), "x10x1f");
+
+    // Bytes with the high bit set must not be used as negative indices.
+    CHECK_EQ(hilti::util::toIdentifier("\xce\xff"), "xcexff");
+}
+
 TEST_CASE("cacheDirectory") {
     hilti::Configuration configuration;
     configuration.build_directory = "BUILD";

@@ -243,6 +243,13 @@ TEST_CASE("escapeBytes") {
         CHECK_EQ(escapeBytes("ab\\\n12", render_style::Bytes::UseOctal), R"(ab\\\01212)");
         CHECK_EQ(escapeBytes("ab\t12", render_style::Bytes::UseOctal), R"(ab\01112)");
     }
+
+    SUBCASE("high_bit_set") {
+        // These bytes are not printable in the C locale, and must not reach
+        // `isprint` as negative values.
+        CHECK_EQ(escapeBytes("\x80\xce\xff"), R"(\x80\xce\xff)");
+        CHECK_EQ(escapeBytes("\x80\xce\xff", render_style::Bytes::UseOctal), R"(\200\316\377)");
+    }
 }
 
 TEST_CASE("escapeUTF8") {

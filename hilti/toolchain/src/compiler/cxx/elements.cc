@@ -137,11 +137,11 @@ std::optional<std::string> cxx::normalizeID(std::string_view id) {
         // We use it internally and prefer to keep it as is.
         return std::string(id);
 
-    if ( id.size() >= 2 && id[0] == '_' && (id[1] == '_' || isupper(id[1])) )
+    if ( id.size() >= 2 && id[0] == '_' && (id[1] == '_' || isupper(static_cast<unsigned char>(id[1]))) )
         // These are reserved in C++, rename.
         return std::string("_r_" + std::string(id.substr(1)));
 
-    if ( std::ranges::all_of(id, [](auto c) { return std::isalnum(c) || c == '_'; }) )
+    if ( std::ranges::all_of(id, [](auto c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }) )
         // Fast-path: no special-characters, no leading digits.
         return std::nullopt;
 
