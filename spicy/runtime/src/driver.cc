@@ -8,6 +8,7 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <vector>
 
 #include <hilti/rt/exception.h>
 #include <hilti/rt/fmt.h>
@@ -183,7 +184,7 @@ Result<spicy::rt::ParsedUnit> Driver::processInput(const spicy::rt::Parser& pars
         return Error(
             fmt("unit type '%s' cannot be used as external entry point because it requires arguments", parser.name));
 
-    char buffer[4096];
+    std::vector<char> buffer(increment > 0 ? static_cast<size_t>(increment) : 4096);
     hilti::rt::ValueReference<hilti::rt::Stream> data;
     hilti::rt::Optional<hilti::rt::Resumable> r;
 
@@ -192,16 +193,14 @@ Result<spicy::rt::ParsedUnit> Driver::processInput(const spicy::rt::Parser& pars
     hilti::rt::ValueReference<spicy::rt::ParsedUnit> unit;
 
     while ( in.good() && ! in.eof() ) {
-        auto len = (increment > 0 ? increment : sizeof(buffer));
-
-        in.read(buffer, static_cast<std::streamsize>(len));
+        in.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
 
         {
             assert(parser.profiler_tags);
             auto profiler = hilti::rt::profiler::start(parser.profiler_tags.prepare_input);
 
             if ( auto n = in.gcount() )
-                data->append(hilti::rt::Bytes(buffer, n));
+                data->append(hilti::rt::Bytes(buffer.data(), n));
 
             if ( in.peek() == EOF )
                 data->freeze();

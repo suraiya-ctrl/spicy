@@ -1,0 +1,22 @@
+# @TEST-DOC: Checks that spicy-driver accepts an increment larger than its internal read buffer.
+
+# @TEST-EXEC: spicyc -j -o test.hlto %INPUT
+# @TEST-EXEC: sh gen-input.sh >input.dat
+# @TEST-EXEC: spicy-driver -i 8192 -f input.dat test.hlto
+
+module Test;
+
+public type X = unit {
+    x: bytes &eod;
+
+    on %done {
+        assert |self.x| == 8192;
+    }
+};
+
+# @TEST-START-FILE gen-input.sh
+# 128 blocks of 64 bytes, twice the driver's default read buffer.
+for _ in $(seq 1 128); do
+    printf '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+done
+# @TEST-END-FILE
